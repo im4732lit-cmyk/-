@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>짹짹 방귀 비행기</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      user-select: none;
+      touch-action: none;
+    }
+
+    #info {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.85);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-weight: bold;
+      font-size: 14px;
+      color: #333;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      z-index: 100;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    #flyer {
+      position: absolute;
+      width: 180px;
+      height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 10;
+      will-change: transform, left, top;
+    }
+
+    .photo {
+      width: 105px;
+      height: 105px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #fff;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      z-index: 2;
+      background: #fff;
+    }
+
+    /* 양쪽 날개가 합쳐진 이미지용 */
+    .wings {
+      position: absolute;
+      width: 260px;
+      height: auto;
+      top: 18px;
+      z-index: 1;
+      pointer-events: none;
+      transform-origin: center center;
+      animation: flap 0.14s infinite alternate ease-in-out;
+    }
+
+    @keyframes flap {
+      from { transform: scale(1.05, 0.55); }
+      to   { transform: scale(0.95, 1.15); }
+    }
+
+    /* 말풍선 */
+    #bubble {
+      position: absolute;
+      top: -36px;
+      background: #fff;
+      color: #111;
+      font-weight: 900;
+      font-size: 17px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      white-space: nowrap;
+      z-index: 5;
+      transition: transform 0.15s;
+    }
+    #bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 8px 7px 0;
+      border-style: solid;
+      border-color: #fff transparent transparent transparent;
+    }
+
+    /* 방귀 이펙트 */
+    .fart {
+      position: absolute;
+      pointer-events: none;
+      font-weight: 900;
+      z-index: 5;
+      animation: fartPop 1s ease-out forwards;
+    }
+
+    @keyframes fartPop {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(0.6) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) scale(1.8) rotate(var(--rot));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="info">화면이나 얼굴을 터치하면 더 미친 듯이 날아다닙니다!</div>
+
+  <div id="flyer">
+    <div id="bubble">짹짹!</div>
+    <img class="wings" src="copy_AC96FBE1-6DC4-4AFE-9CDE-B123086ADF89.png" alt="날개">
+    <img class="photo" src="AED4EF75-D230-4961-AAB4-B3F2F69E6E2C.png" alt="주인공">
+  </div>
+
+  <script>
+    const flyer = document.getElementById('flyer');
+    const bubble = document.getElementById('bubble');
+
+    const words = ['짹짹!', '짹짹짹!!', '뿌웅~ 짹!', '지랄발광 짹!', '비켜라 짹짹!', '방귀 로켓 발사!', '날아라 짹짹!'];
+    const farts = ['💨', '뿌웅!', '뿡!', '💨💨', '푸르르륵!', '🌿'];
+
+    let x = window.innerWidth / 2 - 90;
+    let y = window.innerHeight / 2 - 80;
+    let vx = 6;
+    let vy = 5;
+
+    function changeSpeech() {
+      bubble.textContent = words[Math.floor(Math.random() * words.length)];
+      bubble.style.transform = 'scale(1.25)';
+      setTimeout(() => { bubble.style.transform = 'scale(1)'; }, 150);
+    }
+
+    function spawnFart(px, py) {
+      const el = document.createElement('div');
+      el.className = 'fart';
+      const txt = farts[Math.floor(Math.random() * farts.length)];
+      el.textContent = txt;
+      el.style.left = px + 'px';
+      el.style.top = py + 'px';
+      el.style.fontSize = (22 + Math.random() * 20) + 'px';
+      el.style.color = txt.includes('!') ? '#6b8e23' : '#fff';
+
+      const dx = (-vx * 12) + (Math.random() - 0.5) * 60;
+      const dy = (-vy * 12) + (Math.random() - 0.5) * 60;
+      const rot = (Math.random() - 0.5) * 90;
+
+      el.style.setProperty('--dx', dx + 'px');
+      el.style.setProperty('--dy', dy + 'px');
+      el.style.setProperty('--rot', rot + 'deg');
+
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1000);
+    }
+
+    setInterval(() => {
+      vx += (Math.random() - 0.5) * 14;
+      vy += (Math.random() - 0.5) * 14;
+
+      const speed = Math.hypot(vx, vy);
+      if (speed > 16) {
+        vx = (vx / speed) * 16;
+        vy = (vy / speed) * 16;
+      } else if (speed < 5) {
+        vx *= 1.8;
+        vy *= 1.8;
+      }
+
+      if (Math.random() < 0.7) changeSpeech();
+    }, 650);
+
+    setInterval(() => {
+      spawnFart(x + 80, y + 90);
+    }, 180);
+
+    window.addEventListener('pointerdown', (e) => {
+      const dx = x + 90 - e.clientX;
+      const dy = y + 80 - e.clientY;
+      const dist = Math.hypot(dx, dy) || 1;
+      vx = (dx / dist) * 20 + (Math.random() - 0.5) * 8;
+      vy = (dy / dist) * 20 + (Math.random() - 0.5) * 8;
+      changeSpeech();
+      for (let i = 0; i < 6; i++) {
+        spawnFart(x + 75 + (Math.random() - 0.5) * 30, y + 85 + (Math.random() - 0.5) * 30);
+      }
+    });
+
+    function animate() {
+      const maxX = window.innerWidth - 180;
+      const maxY = window.innerHeight - 160;
+
+      x += vx;
+      y += vy;
+
+      if (x <= 0) { x = 0; vx = Math.abs(vx) * 1.05; changeSpeech(); }
+      if (x >= maxX) { x = maxX; vx = -Math.abs(vx) * 1.05; changeSpeech(); }
+      if (y <= 0) { y = 0; vy = Math.abs(vy) * 1.05; changeSpeech(); }
+      if (y >= maxY) { y = maxY; vy = -Math.abs(vy) * 1.05; changeSpeech(); }
+
+      const wiggle = Math.sin(Date.now() / 40) * 10;
+      flyer.style.left = x + 'px';
+      flyer.style.top = y + 'px';
+      flyer.style.transform = `rotate(${wiggle}deg) scale(${1 + Math.sin(Date.now() / 90) * 0.08})`;
+
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
